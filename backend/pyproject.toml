@@ -1,0 +1,39 @@
+[project]
+name = "job-fit-debate-api"
+version = "0.1.0"
+description = "API for Job Fit Debate: two AI agents debate whether a job fits, a judge decides."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.170.1",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # assert is how pytest works
+
+[tool.mypy]
+strict = true
+files = ["app", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.4",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
