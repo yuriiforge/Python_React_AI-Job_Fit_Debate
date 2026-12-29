@@ -2,8 +2,10 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Self
 
-from pydantic import Field, HttpUrl, SecretStr, model_validator
+from pydantic import Field, HttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL, make_url
+from sqlalchemy.exc import ArgumentError
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
@@ -35,6 +37,7 @@ class Settings(BaseSettings):
 
     app_env: AppEnv = AppEnv.DEVELOPMENT
     access_key: SecretStr | None = None
+    database_url: SecretStr
 
     llm_mode: LlmMode = LlmMode.AUTO
     anthropic_api_key: SecretStr | None = None
@@ -49,6 +52,16 @@ class Settings(BaseSettings):
     agent_max_steps: int = Field(default=8, ge=1, le=50)
     debate_max_cost_usd: float = Field(default=0.5, gt=0, allow_inf_nan=False)
     llm_daily_budget_usd: float = Field(default=1.0, gt=0, allow_inf_nan=False)
+
+    @field_validator("database_url")
+    @classmethod
+    def check_database_url(cls, value: SecretStr) -> SecretStr:
+        to_sqlalchemy_url(value.get_secret_value())
+        return value
+
+    @property
+    def sqlalchemy_url(self) -> URL:
+        return to_sqlalchemy_url(self.database_url.get_secret_value())
 
     @property
     def missing_api_keys(self) -> list[str]:
@@ -90,3 +103,22 @@ class Settings(BaseSettings):
         if self.debate_max_cost_usd > self.llm_daily_budget_usd:
             raise ValueError("DEBATE_MAX_COST_USD must not exceed LLM_DAILY_BUDGET_USD")
         return self
+
+
+def to_sqlalchemy_url(raw: str) -> URL:
+    """Turn a standard Postgres URL, as Neon or Render give it, into one for asyncpg."""
+    try:
+        url = make_url(raw)
+    except (ArgumentError, ValueError):
+        raise ValueError("DATABASE_URL is not a valid URL") from None
+    if url.drivername not in {"postgres", "postgresql", "postgresql+asyncpg"}:
+        raise ValueError("DATABASE_URL must start with postgresql://")
+    if not url.host or not url.database:
+        raise ValueError("DATABASE_URL must include a host and a database name")
+
+    # asyncpg calls this option "ssl" and does not know "channel_binding"
+    query = dict(url.query)
+    query.pop("channel_binding", None)
+    if "sslmode" in query:
+        query["ssl"] = query.pop("sslmode")
+    return url.set(drivername="postgresql+asyncpg", query=query)

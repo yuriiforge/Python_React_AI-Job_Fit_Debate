@@ -4,8 +4,11 @@ version = "0.1.0"
 description = "API for Job Fit Debate: two AI agents debate whether a job fits, a judge decides."
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
     "fastapi>=0.170.1",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.58.0",
 ]
 
@@ -23,7 +26,7 @@ select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "RUF"]
 
 [tool.mypy]
 strict = true
-files = ["app", "tests"]
+files = ["app", "tests", "migrations"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]

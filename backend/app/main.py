@@ -1,8 +1,11 @@
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from app.config import LlmMode, Settings
+from app.db import create_engine
 from app.health import router as health_router
 
 # uvicorn configures this logger, so messages show up without extra logging setup
@@ -13,13 +16,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     log_llm_mode(settings)
 
+    engine = create_engine(settings)  # connects on first use, not here
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await engine.dispose()
+
     app = FastAPI(
+        lifespan=lifespan,
         title="Job Fit Debate API",
         docs_url="/api/docs",
         redoc_url=None,
         openapi_url="/api/openapi.json",
     )
     app.state.settings = settings
+    app.state.engine = engine
     app.include_router(health_router, prefix="/api")
     return app
 

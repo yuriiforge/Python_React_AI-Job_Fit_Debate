@@ -13,6 +13,7 @@ def isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(Settings.model_config, "env_file", None)
     for field in Settings.model_fields:
         monkeypatch.delenv(field.upper(), raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://localhost/test")  # never connected to
 
 
 @pytest.fixture

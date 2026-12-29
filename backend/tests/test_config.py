@@ -85,6 +85,10 @@ def test_production_requires_access_key(monkeypatch: pytest.MonkeyPatch) -> None
         ("DEBATE_MAX_COST_USD", "5"),  # above the default daily budget
         ("LLM_DAILY_BUDGET_USD", "inf"),
         ("DEEPSEEK_BASE_URL", "not a url"),
+        ("DATABASE_URL", ""),
+        ("DATABASE_URL", "not a url"),
+        ("DATABASE_URL", "mysql://localhost/test"),
+        ("DATABASE_URL", "postgresql://localhost"),
     ],
 )
 def test_bad_value_stops_the_app(monkeypatch: pytest.MonkeyPatch, name: str, value: str) -> None:
@@ -108,3 +112,14 @@ def test_secrets_are_not_printed(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ValidationError) as error:
         Settings()
     assert "test-anthropic" not in str(error.value)
+
+
+@pytest.mark.parametrize("scheme", ["postgres", "postgresql", "postgresql+asyncpg"])
+def test_database_url_is_adapted_for_asyncpg(monkeypatch: pytest.MonkeyPatch, scheme: str) -> None:
+    monkeypatch.setenv(
+        "DATABASE_URL", f"{scheme}://db.example/app?sslmode=require&channel_binding=require"
+    )
+
+    url = Settings().sqlalchemy_url
+
+    assert url.render_as_string() == "postgresql+asyncpg://db.example/app?ssl=require"
