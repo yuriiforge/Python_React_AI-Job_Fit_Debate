@@ -1,0 +1,8 @@
+# Allow only what the image needs, so secrets and local files can't slip in
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!migrations
+!app
+**/__pycache__

@@ -1,4 +1,17 @@
 services:
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      # Inside Compose the database host is "db", not 127.0.0.1 as in .env
+      DATABASE_URL: postgresql://jobfit:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/jobfit
+      PORT: 8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:17-alpine
     environment:
