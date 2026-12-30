@@ -10,7 +10,7 @@ You give the app your CV and a job description. Then:
 
 The tool only advises. It never applies anywhere for you.
 
-> **Status: in development.** The project skeleton is ready: API, database and web app shell. The debate itself is not built yet. See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the design and milestones.
+> **Status: in development.** The API can read a CV, remove contact data and store it. The debate itself is not built yet. See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the design and milestones.
 
 ## Stack
 
@@ -84,7 +84,11 @@ uv run alembic revision --autogenerate -m "describe the change"
 
 ## Checks
 
-The tests need no network, database or API keys.
+The tests need no internet and no API keys. Tests that store data use a separate `jobfit_test` database, created next to the local one. If the database is not running, they are skipped, so start it first:
+
+```
+docker compose up -d --wait db
+```
 
 ```
 cd backend

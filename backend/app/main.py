@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.config import LlmMode, Settings
+from app.cv.router import router as cv_router
 from app.db import create_engine
 from app.health import router as health_router
 
@@ -33,6 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.include_router(health_router, prefix="/api")
+    app.include_router(cv_router, prefix="/api")
     return app
 
 

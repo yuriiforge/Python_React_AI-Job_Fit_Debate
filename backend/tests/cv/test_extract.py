@@ -115,6 +115,6 @@ def test_rejects_unusable_files(data: bytes, message: str) -> None:
 
 
 def test_normalize_text() -> None:
-    raw = "\ufeffPro\ufb01le\u00a0 and\tskills \r\n\r\n\r\n\r\n co\u00adoperation\u200b "
+    raw = "\ufeff\x00\ud800Pro\ufb01le\u00a0 and\tskills \r\n\r\n\r\n\r\n co\u00adoperation\u200b "
 
     assert normalize_text(raw) == "Profile and skills\n\ncooperation"

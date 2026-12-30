@@ -19,13 +19,14 @@ Address: 12 Khreshchatyk Street, apt. 4, Kyiv
 www.linkedin.com/in/olena-
 pryklad (LinkedIn) | github.com/opryklad | https://olena.example/cv?x=1 | olena.dev
 Telegram: opryklad | @olena_dev
+Date of birth: 12 March 1990
 
 Experience
 Acme, 03.2020 – 05.2023 (3 years): Olena led a team of 4 and shipped Node.js/Express services.
 """
 CV_SECRETS = [
     *("olena", "pryklad", "mail.example", "123-45-67", "765 43"),
-    *("khreshchatyk", "apt", "linkedin.com", "github.com", "cv?x"),
+    *("1990", "khreshchatyk", "apt", "linkedin.com", "github.com", "cv?x"),
 ]
 
 
@@ -115,6 +116,20 @@ def test_removes_street_address_and_keeps_city(address: str) -> None:
 )
 def test_removes_names(text: str, expected: str) -> None:
     assert redact(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Date of birth: 12.03.1990, Kyiv", "Date of birth: [BIRTH_DATE], Kyiv"),
+        ("DOB 1990-03-12 | Kyiv", "DOB [BIRTH_DATE] | Kyiv"),
+        ("Born: March 12, 1990", "Born: [BIRTH_DATE]"),
+        ("Дата народження: 12 березня 1990 р.", "Дата народження: [BIRTH_DATE] р."),
+    ],
+)
+def test_removes_birth_date(text: str, expected: str) -> None:
+    assert redact(text) == expected
+    assert redact(expected) == expected
 
 
 def test_name_edge_cases() -> None:

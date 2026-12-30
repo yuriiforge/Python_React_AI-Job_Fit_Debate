@@ -13,12 +13,17 @@ from enum import StrEnum
 from app.cv.extract import normalize_text
 
 
+class NameRequiredError(ValueError):
+    """No usable name was given. The message is safe to show to the user."""
+
+
 class ContactKind(StrEnum):
     NAME = "name"
     EMAIL = "email"
     PHONE = "phone"
     ADDRESS = "address"
     LINK = "link"
+    BIRTH_DATE = "birth_date"
 
     @property
     def placeholder(self) -> str:
@@ -79,6 +84,12 @@ ADDRESS_LABEL = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
+BIRTH_DATE = re.compile(
+    r"\b(date of birth|birth ?date|birthday|dob|born|дата народження|народи(?:вся|лася))"
+    r"(\s*[:–—-]?\s*)(?!\[)[^\n|;·]{0,20}?\b(?:19|20)\d{2}\b(?:-\d\d-\d\d)?",
+    re.IGNORECASE,
+)
+
 PHONE_CANDIDATE = re.compile(r"(?<![\w+])\+?\(?\d(?:[^\S\n]|[\d()./‐‑–—-]){6,}\d\b")
 STARTS_WITH_DATE = re.compile(r"(?:\d{1,2}[\s./-]){0,2}(?:19|20)\d{2}\b")
 GROUPED_NUMBER = re.compile(r"\d{1,3}(?:[ .]\d{3})+")  # 1 000 000 000, also an IP address
@@ -92,7 +103,7 @@ def redact_contacts(text: str, names: Sequence[str]) -> RedactedText:
     """
     name_parts = _split_names(names)
     if not name_parts:
-        raise ValueError("At least one name is required")
+        raise NameRequiredError("Enter your name as it is written in the CV.")
 
     removed: Counter[ContactKind] = Counter()
 
@@ -126,6 +137,7 @@ def redact_contacts(text: str, names: Sequence[str]) -> RedactedText:
     text = replace_labelled(MESSENGER, ContactKind.LINK, text)
     text = replace_labelled(ADDRESS_LABEL, ContactKind.ADDRESS, text)
     text = replace(ADDRESS, ContactKind.ADDRESS, text)
+    text = replace_labelled(BIRTH_DATE, ContactKind.BIRTH_DATE, text)
     text = PHONE_CANDIDATE.sub(replace_phone, text)
     text = replace(_name_pattern(name_parts), ContactKind.NAME, text)
     return RedactedText(text=text, removed={kind: n for kind, n in removed.items() if n})

@@ -4,6 +4,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import Connection
 
+import app.cv.models  # noqa: F401  (registers the tables)
 from app.config import Settings
 from app.db import Base, create_engine
 
