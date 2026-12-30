@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1c2321, #e8ecea);
+  --muted: light-dark(#5b6663, #9aa5a1);
+  --background: light-dark(#f7f8f7, #141817);
+  --surface: light-dark(#ffffff, #1d2321);
+  --border: light-dark(#d9dedc, #333b38);
+  --ok: light-dark(#1f7a5c, #4fbf97);
+  --down: light-dark(#b3402a, #ef8468);
+
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.lead {
+  margin: 0 0 1.5rem;
+  font-size: 1.25rem;
+}
+
+button {
+  padding: 0.375rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.status button {
+  margin-left: auto;
+}
+
+.status-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.status-dot[data-state='ok'] {
+  background: var(--ok);
+}
+
+.status-dot[data-state='down'] {
+  background: var(--down);
+}
