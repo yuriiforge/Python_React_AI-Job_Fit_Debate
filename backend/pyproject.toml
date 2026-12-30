@@ -22,12 +22,10 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "RUF"]
+ignore = ["RUF001"] # Ukrainian letters and typographic characters are expected here
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = [
-    "S101", # assert is how pytest works
-    "RUF001", # test data has Ukrainian text
-]
+"tests/**" = ["S101"] # assert is how pytest works
 
 [tool.mypy]
 strict = true
