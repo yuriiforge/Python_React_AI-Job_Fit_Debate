@@ -10,7 +10,7 @@ You give the app your CV and a job description. Then:
 
 The tool only advises. It never applies anywhere for you.
 
-> **Status: in development.** The API can read a CV, remove contact data and store it. The debate itself is not built yet. See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the design and milestones.
+> **Status: in development.** The API can store a CV without contact data and split a job description into sections. The debate itself is not built yet. See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the design and milestones.
 
 ## Stack
 

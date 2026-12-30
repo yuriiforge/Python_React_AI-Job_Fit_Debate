@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from app.cv.extract import normalize_text
+from app.text import normalize_text
 
 
 class NameRequiredError(ValueError):

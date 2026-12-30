@@ -7,7 +7,7 @@ from fpdf import FPDF
 from pypdf import PdfReader, PdfWriter
 
 from app.cv import extract
-from app.cv.extract import CvFileError, extract_text, normalize_text
+from app.cv.extract import CvFileError, extract_text
 
 CV_LINES = [
     "Backend developer with experience in payments and logistics",
@@ -112,9 +112,3 @@ def test_rejects_docx_that_unpacks_too_large(monkeypatch: pytest.MonkeyPatch) ->
 def test_rejects_unusable_files(data: bytes, message: str) -> None:
     with pytest.raises(CvFileError, match=message):
         extract_text(data)
-
-
-def test_normalize_text() -> None:
-    raw = "\ufeff\x00\ud800Pro\ufb01le\u00a0 and\tskills \r\n\r\n\r\n\r\n co\u00adoperation\u200b "
-
-    assert normalize_text(raw) == "Profile and skills\n\ncooperation"

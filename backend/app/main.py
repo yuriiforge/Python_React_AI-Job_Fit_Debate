@@ -8,6 +8,7 @@ from app.config import LlmMode, Settings
 from app.cv.router import router as cv_router
 from app.db import create_engine
 from app.health import router as health_router
+from app.jobs.router import router as jobs_router
 
 # uvicorn configures this logger, so messages show up without extra logging setup
 logger = logging.getLogger("uvicorn.error")
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.include_router(health_router, prefix="/api")
     app.include_router(cv_router, prefix="/api")
+    app.include_router(jobs_router, prefix="/api")
     return app
 
 
