@@ -10,7 +10,7 @@ You give the app your CV and a job description. Then:
 
 The tool only advises. It never applies anywhere for you.
 
-> **Status: in development.** The API can store a CV without contact data and split a job description into sections. The debate itself is not built yet. See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the design and milestones.
+> **Status: in development.** You can upload a CV, which is stored without contact data, and paste a job description, which is split into sections. The debate itself is not built yet. See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the design and milestones.
 
 ## Stack
 
@@ -47,7 +47,7 @@ You need [Docker](https://docs.docker.com/get-started/get-docker/) and [Node.js]
    npm run dev
    ```
 
-Open http://localhost:5173. The page should say "API and database are running". The API docs are at http://localhost:8000/api/docs.
+Open http://localhost:5173. The page should say "API and database are running". You can now upload a CV and paste a job description. The API docs are at http://localhost:8000/api/docs.
 
 To stop the containers, run `docker compose stop`. Your data is kept.
 
