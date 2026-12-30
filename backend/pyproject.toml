@@ -8,6 +8,8 @@ dependencies = [
     "asyncpg>=0.32.0",
     "fastapi>=0.170.1",
     "pydantic-settings>=2.16.4",
+    "pypdf[crypto]>=7.4.2",
+    "python-docx>=1.2.0",
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.58.0",
 ]
@@ -22,7 +24,10 @@ line-length = 100
 select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"] # assert is how pytest works
+"tests/**" = [
+    "S101", # assert is how pytest works
+    "RUF001", # test data has Ukrainian text
+]
 
 [tool.mypy]
 strict = true
@@ -36,6 +41,7 @@ addopts = "--strict-markers"
 
 [dependency-groups]
 dev = [
+    "fpdf2>=2.9.0",
     "httpx2>=2.18.4",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
